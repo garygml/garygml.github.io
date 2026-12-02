@@ -63,15 +63,31 @@ function init() {
   }
 
   // Move the cursor
-  function onMouseMove(e) {
+  // Mouse events can fire faster than the display refreshes, so only apply
+  // the latest position once per animation frame.
+  let latestX = 0;
+  let latestY = 0;
+  let frameRequested = false;
+
+  function applyMove() {
+    frameRequested = false;
     TweenMax.to($bigBall, .4, {
-      x: e.clientX - bigBallOffsetX,
-      y: e.clientY - bigBallOffsetY,
+      x: latestX - bigBallOffsetX,
+      y: latestY - bigBallOffsetY,
       scale: isHovering ? hoverScale : moveScale });
 
-    TweenMax.to($smallBall, 0, {
-      x: e.clientX - smallBallOffsetX,
-      y: e.clientY - smallBallOffsetY });
+    TweenMax.set($smallBall, {
+      x: latestX - smallBallOffsetX,
+      y: latestY - smallBallOffsetY });
+  }
+
+  function onMouseMove(e) {
+    latestX = e.clientX;
+    latestY = e.clientY;
+    if (!frameRequested) {
+      frameRequested = true;
+      requestAnimationFrame(applyMove);
+    }
 
     // Clear the previous timeout
     clearTimeout(mouseStopTimeout);
