@@ -46,8 +46,9 @@
         </div>
         
         <div class="circle-dot-cursor__ball circle-dot-cursor__ball--small">
-            <svg height="16" width="16">
-            <circle cx="8" cy="8" r="6" stroke-width="0"></circle>
+            <svg viewBox="0 0 16 24" width="24" height="36">
+            <!-- Windows XP-style arrow: anti-aliased, black 1px outline, white fill -->
+            <path d="M1 1V17.5L4.9 13.8L7.9 20.4L10.6 19.2L7.7 12.8H13Z" fill="#fff" stroke="#000" stroke-width="1" stroke-linejoin="miter"/>
             </svg>
         </div>
     </div>
@@ -86,11 +87,11 @@
         <a href="/?lang=en" lang="zh-CN">View In English</a>
 
         <div class="settings-checkbox-wrapper">
-            <label class="checkbox hide-cursor show-cursor-checkbox d-none">
-                <input id="show-cursor-checkbox" type="checkbox">
+            <label class="checkbox animated-cursor-checkbox d-none">
+                <input id="animated-cursor-checkbox" type="checkbox" checked>
                 <span class="checkbox__icon"></span>
-                <span class="checkbox__label" lang="en">Show Cursor</span>
-                <span class="checkbox__label" lang="zh-CN">显示光标</span>
+                <span class="checkbox__label" lang="en">Cursor Effects</span>
+                <span class="checkbox__label" lang="zh-CN">光标特效</span>
             </label>
         </div>
     </nav>

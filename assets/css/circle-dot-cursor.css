@@ -17,14 +17,23 @@
   height: 208px;
   transform: matrix(.125, 0, 0, .125, -104, -104);
 }
-.circle-dot-cursor__ball--small {
-  width: 16px;
-  height: 16px;
-  transform: matrix(1, 0, 0, 1, -8, -8);
-}
 .circle-dot-cursor__ball circle {
   fill: #fff;
 }
-.hide-cursor {
+/* Windows XP-style arrow with its soft drop shadow; overflow stays visible */
+.circle-dot-cursor__ball--small {
+  width: 24px;
+  height: 36px;
+  mix-blend-mode: normal;
+  filter: drop-shadow(2px 2px 1.5px rgba(0, 0, 0, .4));
+}
+.circle-dot-cursor__ball--small svg {
+  overflow: visible;
+}
+.circle-dot-cursor--disabled {
+  display: none;
+}
+/* Hide the system cursor only while the custom cursor is active */
+.custom-cursor-on :is(a, app-root, nav, label, .hoverable) {
   cursor: none !important;
 }

@@ -1,17 +1,15 @@
 function init() {
   const $bigBall = document.querySelector('.circle-dot-cursor__ball--big');
   const $smallBall = document.querySelector('.circle-dot-cursor__ball--small');
-  const $hoverables = document.querySelectorAll('a, button, input, textarea, select, .hoverable');
+  const hoverSelector = 'a, button, label, input, select, [role="button"], .hoverable, ' +
+    '.gallery-scroll-left, .gallery-scroll-right, .note-click, .clippy, .clippy-balloon, ' +
+    '.lg-icon, .lg-thumb-item';
 
-  // Method to toggle cursor visibility based on checkbox state
-  function updateCursorVisibility(shouldShowCursor) {
-    document.querySelectorAll('a, app-root, nav, label, .hoverable').forEach(el => {
-      if (shouldShowCursor) {
-        el.classList.remove('hide-cursor');
-      } else {
-        el.classList.add('hide-cursor');
-      }
-    });
+  // Toggle between the custom cursor and the system cursor
+  const $cursorRoot = document.getElementById('circle-dot-cursor');
+  function setCustomCursor(enabled) {
+    $cursorRoot.classList.toggle('circle-dot-cursor--disabled', !enabled);
+    document.documentElement.classList.toggle('custom-cursor-on', enabled);
   }
 
   // Check if required elements exist
@@ -20,31 +18,27 @@ function init() {
     return;
   }
   else {
-    document.querySelectorAll('a, app-root, nav, label, .hoverable').forEach(el => {
-      el.classList.add('hide-cursor');
-    });
-
-    // Show the cursor setting now that the dot cursor is initialized
-    document.querySelectorAll('.show-cursor-checkbox').forEach(el => {
+    // Show the cursor setting now that the custom cursor is initialized
+    document.querySelectorAll('.animated-cursor-checkbox').forEach(el => {
       el.classList.remove('hidden', 'hide', 'd-none');
     });
-    const showCursorCheckbox = document.getElementById('show-cursor-checkbox');
-    if (showCursorCheckbox) {
-      updateCursorVisibility(showCursorCheckbox.checked);
-      
-      showCursorCheckbox.addEventListener('change', function() {
-        updateCursorVisibility(this.checked);
+    const animatedCursorCheckbox = document.getElementById('animated-cursor-checkbox');
+    setCustomCursor(animatedCursorCheckbox ? animatedCursorCheckbox.checked : true);
+    if (animatedCursorCheckbox) {
+      animatedCursorCheckbox.addEventListener('change', function() {
+        setCustomCursor(this.checked);
       });
     }
   }
 
   // Get SVG dimensions dynamically for centering
   const bigBallSVG = $bigBall.querySelector('svg');
-  const smallBallSVG = $smallBall.querySelector('svg');
   const bigBallOffsetX = bigBallSVG ? bigBallSVG.getAttribute('width') / 2 : 104;
   const bigBallOffsetY = bigBallSVG ? bigBallSVG.getAttribute('height') / 2 : 104;
-  const smallBallOffsetX = smallBallSVG ? smallBallSVG.getAttribute('width') / 2 : 64;
-  const smallBallOffsetY = smallBallSVG ? smallBallSVG.getAttribute('height') / 2 : 64;
+  // Hotspot is the arrow's outer tip: vertex (1, 1) minus the miter, at 1.5px per unit
+  const smallBallOffsetX = 1;
+  const smallBallOffsetY = 0;
+  TweenMax.set($smallBall, { transformOrigin: smallBallOffsetX + 'px ' + smallBallOffsetY + 'px' });
 
   // Timeout for detecting mouse stop
   let mouseStopTimeout;
@@ -55,12 +49,10 @@ function init() {
   const hoverScale = 2;
   const moveScale = 0.25;
 
-  // Listeners
+  // Listeners (delegated, so elements created later, e.g. the lightbox, are covered)
   document.body.addEventListener('mousemove', onMouseMove);
-  for (let i = 0; i < $hoverables.length; i++) {
-    $hoverables[i].addEventListener('mouseenter', onMouseHover);
-    $hoverables[i].addEventListener('mouseleave', onMouseHoverOut);
-  }
+  document.addEventListener('mouseover', e => setHovering(!!e.target.closest(hoverSelector)));
+  document.documentElement.addEventListener('mouseleave', () => setHovering(false));
 
   // Move the cursor
   // Mouse events can fire faster than the display refreshes, so only apply
@@ -102,18 +94,12 @@ function init() {
       scale: isHovering ? hoverScale : defaultScale });
   }
 
-  // Hover an element
-  function onMouseHover() {
-    isHovering = true;
+  // Enter or leave a hoverable element
+  function setHovering(hovering) {
+    if (hovering === isHovering) return;
+    isHovering = hovering;
     TweenMax.to($bigBall, .3, {
-      scale: hoverScale });
-
-  }
-  function onMouseHoverOut() {
-    isHovering = false;
-    TweenMax.to($bigBall, .3, {
-      scale: defaultScale });
-
+      scale: hovering ? hoverScale : defaultScale });
   }
 }
 
