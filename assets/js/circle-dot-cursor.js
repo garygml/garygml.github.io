@@ -1,6 +1,5 @@
 function init() {
   const $bigBall = document.querySelector('.circle-dot-cursor__ball--big');
-  const $smallBall = document.querySelector('.circle-dot-cursor__ball--small');
   const hoverSelector = 'a, button, label, input, select, [role="button"], .hoverable, ' +
     '.gallery-scroll-left, .gallery-scroll-right, .note-click, .clippy, .clippy-balloon, ' +
     '.lg-icon, .lg-thumb-item';
@@ -13,7 +12,7 @@ function init() {
   }
 
   // Check if required elements exist
-  if (!$bigBall || !$smallBall) {
+  if (!$bigBall) {
     console.warn('Cursor elements not found');
     return;
   }
@@ -35,24 +34,24 @@ function init() {
   const bigBallSVG = $bigBall.querySelector('svg');
   const bigBallOffsetX = bigBallSVG ? bigBallSVG.getAttribute('width') / 2 : 104;
   const bigBallOffsetY = bigBallSVG ? bigBallSVG.getAttribute('height') / 2 : 104;
-  // Hotspot is the arrow's outer tip: vertex (1, 1) minus the miter, at 1.5px per unit
-  const smallBallOffsetX = 1;
-  const smallBallOffsetY = 0;
-  TweenMax.set($smallBall, { transformOrigin: smallBallOffsetX + 'px ' + smallBallOffsetY + 'px' });
-
   // Timeout for detecting mouse stop
   let mouseStopTimeout;
   const mouseStopDelay = 50; // milliseconds
   let isHovering = false; // Track hover state
-  // SVGs are 8x native size; scale values keep visual size equivalent to original
+  // Scale values control the big ball's default, moving, and hover sizes.
   const defaultScale = 0.125;
   const hoverScale = 2;
   const moveScale = 0.25;
 
   // Listeners (delegated, so elements created later, e.g. the lightbox, are covered)
   document.body.addEventListener('mousemove', onMouseMove);
-  document.addEventListener('mouseover', e => setHovering(!!e.target.closest(hoverSelector)));
-  document.documentElement.addEventListener('mouseleave', () => setHovering(false));
+  document.addEventListener('mouseover', e => {
+    const target = e.target instanceof Element ? e.target : null;
+    setHovering(!!target && !!target.closest(hoverSelector));
+  });
+  document.documentElement.addEventListener('mouseleave', () => {
+    setHovering(false);
+  });
 
   // Move the cursor
   // Mouse events can fire faster than the display refreshes, so only apply
@@ -67,10 +66,6 @@ function init() {
       x: latestX - bigBallOffsetX,
       y: latestY - bigBallOffsetY,
       scale: isHovering ? hoverScale : moveScale });
-
-    TweenMax.set($smallBall, {
-      x: latestX - smallBallOffsetX,
-      y: latestY - smallBallOffsetY });
   }
 
   function onMouseMove(e) {
