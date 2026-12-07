@@ -201,6 +201,9 @@ app-root {
 }
 
 .settings-checkbox-wrapper .checkbox {
+  /* the global `label { position: absolute }` would let the dropdown below overlap this label */
+  position: relative;
+  display: block;
   -webkit-tap-highlight-color: transparent;
   -webkit-user-select: none;
   -moz-user-select: none;
@@ -247,6 +250,20 @@ app-root {
 .settings-checkbox-wrapper .checkbox__label {
   font-size: 1rem;
   color: #fff;
+}
+
+.settings-checkbox-wrapper .cursor-pair-select {
+  display: block;
+  margin-top: 0.4em;
+  padding: 0.2em 0.5em;
+  font-size: 0.9rem;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 4px;
+}
+.settings-checkbox-wrapper .cursor-pair-select option {
+  color: #000;
 }
 
 @font-face {

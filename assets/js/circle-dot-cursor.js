@@ -1,3 +1,173 @@
+// Cursor pairs: `arrow` is the default pointer, `link` is shown over clickable elements.
+// Each is a file in assets/cursors/: a static .cur, or an animated .ani that is unpacked
+// at runtime (browsers can't play .ani themselves, but its frames are plain .cur images).
+// Hotspots are stored in the files.
+const CURSOR_DIR = './assets/cursors/';
+const CURSOR_PAIRS = {
+  ios: { label: 'iPadOS', arrow: 'ios-arrow.cur', link: 'ios-link.cur' },
+  silver: { label: 'Silver Cursors', arrow: 'silver-arrow.cur', link: 'silver-link.ani' },
+  windows7: { label: 'Windows 7', arrow: 'windows7-arrow.cur', link: 'windows7-link.cur' },
+  macosx: { label: 'Mac OS X', arrow: 'macosx-arrow.cur', link: 'macosx-link.cur' },
+  ubuntu: { label: 'Ubuntu', arrow: 'ubuntu-arrow.cur', link: 'ubuntu-link.cur' },
+  aoe2: { label: 'Age of Empires II', arrow: 'aoe2-arrow.cur', link: 'aoe2-link.cur' },
+  lozoot: { label: 'The Legend of Zelda: Ocarina of Time', arrow: 'lozoot-arrow.ani', link: 'lozoot-link.ani' },
+  lol: { label: 'League of Legends Legacy', arrow: 'lol-arrow.cur', link: 'lol-link.cur' },
+  loln: { label: 'League of Legends', arrow: 'loln-arrow.ani', link: 'crosshair.cur' },
+  sc: { label: 'StarCraft', arrow: 'sc-arrow.ani', link: 'sc-link.ani' }
+};
+const DEFAULT_CURSOR_PAIR = 'aoe2';  // fallback for an unknown key
+// Persisting the choice is disabled: a random pair is picked on every page load instead.
+// const CURSOR_PAIR_STORAGE_KEY = 'cursor-pair';
+
+function getCursorPair() {
+  const keys = Object.keys(CURSOR_PAIRS);
+  return keys[Math.floor(Math.random() * keys.length)];
+
+  // let saved = null;
+  // try { saved = localStorage.getItem(CURSOR_PAIR_STORAGE_KEY); } catch (e) {}
+  // return Object.hasOwn(CURSOR_PAIRS, saved) ? saved : DEFAULT_CURSOR_PAIR;
+}
+
+// Splits an .ani (RIFF "ACON") into its animation steps: one .cur data URI and one
+// duration in seconds per step. Each 'icon' chunk is a complete .cur file, hotspot included.
+function parseAni(buffer) {
+  const bytes = new Uint8Array(buffer);
+  const view = new DataView(buffer);
+  const tag = o => String.fromCharCode(bytes[o], bytes[o + 1], bytes[o + 2], bytes[o + 3]);
+  const u32 = o => view.getUint32(o, true);
+  if (bytes.length < 12 || tag(0) !== 'RIFF' || tag(8) !== 'ACON') throw new Error('not an .ani file');
+
+  let header = null, rates = null, sequence = null;
+  const icons = [];
+  (function walk(start, end) {
+    for (let p = start; p + 8 <= end;) {
+      const id = tag(p), size = u32(p + 4), data = p + 8;
+      if (id === 'LIST') walk(data + 4, Math.min(end, data + size));
+      else if (id === 'anih') header = { steps: u32(data + 8), jiffies: u32(data + 28), flags: u32(data + 32) };
+      else if (id === 'rate') rates = Array.from({ length: size >> 2 }, (_, i) => u32(data + i * 4));
+      else if (id === 'seq ') sequence = Array.from({ length: size >> 2 }, (_, i) => u32(data + i * 4));
+      else if (id === 'icon') icons.push(bytes.subarray(data, data + size));
+      p = data + size + (size & 1);
+    }
+  })(12, Math.min(bytes.length, 8 + u32(4)));
+
+  if (!header || !icons.length) throw new Error('no frames in .ani');
+  if (!(header.flags & 1)) throw new Error('raw-bitmap .ani frames are not supported');
+
+  const steps = sequence ? sequence.length : (header.steps || icons.length);
+  const toDataUri = icon => {
+    let binary = '';
+    for (let i = 0; i < icon.length; i++) binary += String.fromCharCode(icon[i]);
+    return 'data:image/x-icon;base64,' + btoa(binary);
+  };
+  const uris = icons.map(toDataUri);
+  const result = { urls: [], durations: [] };
+  for (let i = 0; i < steps; i++) {
+    const frame = sequence ? sequence[i] : i;
+    const jiffies = (rates && rates[i]) || header.jiffies || 10;  // 1 jiffy = 1/60 s
+    result.urls.push(uris[Math.min(frame, uris.length - 1)]);
+    result.durations.push(jiffies / 60);
+  }
+  return result;
+}
+
+const aniCache = new Map();
+function loadAni(file) {
+  if (!aniCache.has(file)) {
+    const request = fetch(cursorFileUrl(file))
+      .then(res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.arrayBuffer(); })
+      .then(parseAni);
+    request.catch(() => aniCache.delete(file));
+    aniCache.set(file, request);
+  }
+  return aniCache.get(file);
+}
+
+// Resolve against the page: a relative url() in a custom property would resolve against the stylesheet
+function cursorFileUrl(file) {
+  return new URL(CURSOR_DIR + file, document.baseURI).href;
+}
+
+// Animated cursors step through their frames by keyframing the custom property on <html>.
+// The animation is set inline here (only while the custom cursor is on), so it does not
+// depend on a rule in the stylesheet that could be out of date in the browser cache.
+let cursorPairRequest = 0;
+let cursorAnimations = {};
+let cursorAnimationValue = '';
+
+function updateCursorAnimation() {
+  const root = document.documentElement;
+  const active = cursorAnimationValue && root.classList.contains('custom-cursor-on');
+  root.style.animation = active ? cursorAnimationValue : '';
+}
+
+function renderCursorAnimations() {
+  let $keyframes = document.getElementById('custom-cursor-keyframes');
+  if (!$keyframes) {
+    $keyframes = document.createElement('style');
+    $keyframes.id = 'custom-cursor-keyframes';
+    document.head.appendChild($keyframes);
+  }
+  const names = Object.keys(cursorAnimations);
+  if (!names.length) {
+    $keyframes.textContent = '';
+    cursorAnimationValue = '';
+    updateCursorAnimation();
+    return;
+  }
+  const css = [], animations = [];
+  names.forEach(name => {
+    const { urls, durations, fallback } = cursorAnimations[name];
+    const total = durations.reduce((a, b) => a + b, 0);
+    let elapsed = 0;
+    const steps = urls.map((url, i) => {
+      const from = (elapsed / total * 100).toFixed(2);
+      elapsed += durations[i];
+      const to = i === urls.length - 1 ? '100' : (elapsed / total * 100 - 0.01).toFixed(2);
+      return from + '%,' + to + '%{' + name + ':url("' + url + '"), ' + fallback + ';}';
+    });
+    css.push('@keyframes ' + name.slice(2) + '{' + steps.join('') + '}');
+    animations.push(name.slice(2) + ' ' + total.toFixed(3) + 's linear infinite');
+  });
+  $keyframes.textContent = css.join('');
+  cursorAnimationValue = animations.join(', ');
+  updateCursorAnimation();
+}
+
+function applyCursorFile(name, file, fallback, request) {
+  const rootStyle = document.documentElement.style;
+  const apply = (urls, durations) => {
+    if (request !== cursorPairRequest) return;  // another pair was picked meanwhile
+    rootStyle.setProperty(name, 'url("' + urls[0] + '"), ' + fallback);
+    if (urls.length > 1) cursorAnimations[name] = { urls, durations, fallback };
+    renderCursorAnimations();
+  };
+  if (!/\.ani$/i.test(file)) {
+    apply([cursorFileUrl(file)], []);
+    return;
+  }
+  rootStyle.setProperty(name, fallback);  // system cursor until the .ani has loaded
+  loadAni(file).then(ani => apply(ani.urls, ani.durations))
+    .catch(err => {
+      console.warn('Could not load cursor ' + file + ':', err);
+      if (location.protocol === 'file:') {
+        console.warn('Animated .ani cursors cannot be loaded from file:// pages (browsers block fetch there). ' +
+          'Serve the site over http, e.g. `python3 -m http.server`, or use .cur files.');
+      }
+    });
+}
+
+function setCursorPair(key) {
+  if (!Object.hasOwn(CURSOR_PAIRS, key)) key = DEFAULT_CURSOR_PAIR;
+  const pair = CURSOR_PAIRS[key];
+  const request = ++cursorPairRequest;
+  cursorAnimations = {};
+  renderCursorAnimations();
+  applyCursorFile('--custom-arrow-cursor', pair.arrow, 'auto', request);
+  applyCursorFile('--custom-link-cursor', pair.link, 'pointer', request);
+  // try { localStorage.setItem(CURSOR_PAIR_STORAGE_KEY, key); } catch (e) {}
+}
+
 function init() {
   const $bigBall = document.querySelector('.circle-dot-cursor__ball--big');
   const hoverSelector = 'a, button, label, input, select, [role="button"], .hoverable, ' +
@@ -6,9 +176,13 @@ function init() {
 
   // Toggle between the custom cursor and the system cursor
   const $cursorRoot = document.getElementById('circle-dot-cursor');
+  const $cursorPairSelect = document.getElementById('cursor-pair-select');
   function setCustomCursor(enabled) {
     $cursorRoot.classList.toggle('circle-dot-cursor--disabled', !enabled);
     document.documentElement.classList.toggle('custom-cursor-on', enabled);
+    updateCursorAnimation();
+    // Choosing a cursor style only makes sense while the custom cursor is on
+    if ($cursorPairSelect) $cursorPairSelect.classList.toggle('d-none', !enabled);
   }
 
   // Check if required elements exist
@@ -22,6 +196,17 @@ function init() {
       el.classList.remove('hidden', 'hide', 'd-none');
     });
     const animatedCursorCheckbox = document.getElementById('animated-cursor-checkbox');
+    const currentPair = getCursorPair();
+    setCursorPair(currentPair);
+    if ($cursorPairSelect) {
+      Object.keys(CURSOR_PAIRS).forEach(key => {
+        $cursorPairSelect.add(new Option(CURSOR_PAIRS[key].label, key));
+      });
+      $cursorPairSelect.value = currentPair;
+      $cursorPairSelect.addEventListener('change', function() {
+        setCursorPair(this.value);
+      });
+    }
     setCustomCursor(animatedCursorCheckbox ? animatedCursorCheckbox.checked : true);
     if (animatedCursorCheckbox) {
       animatedCursorCheckbox.addEventListener('change', function() {
