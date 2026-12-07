@@ -12,7 +12,7 @@ const CURSOR_PAIRS = {
   aoe2: { label: 'Age of Empires II', arrow: 'aoe2-arrow.cur', link: 'aoe2-link.cur' },
   lozoot: { label: 'The Legend of Zelda: Ocarina of Time', arrow: 'lozoot-arrow.ani', link: 'lozoot-link.ani' },
   lol: { label: 'League of Legends Legacy', arrow: 'lol-arrow.cur', link: 'lol-link.cur' },
-  loln: { label: 'League of Legends', arrow: 'loln-arrow.ani', link: 'crosshair.cur' },
+  loln: { label: 'League of Legends', arrow: 'loln-arrow.ani', link: 'loln-link.cur' },
   sc: { label: 'StarCraft', arrow: 'sc-arrow.ani', link: 'sc-link.ani' }
 };
 const DEFAULT_CURSOR_PAIR = 'aoe2';  // fallback for an unknown key
