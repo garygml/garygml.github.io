@@ -1,7 +1,8 @@
 // Cursor pairs: `arrow` is the default pointer, `link` is shown over clickable elements.
 // Each is a file in assets/cursors/: a static .cur, or an animated .ani that is unpacked
 // at runtime (browsers can't play .ani themselves, but its frames are plain .cur images).
-// Hotspots are stored in the files.
+// Hotspots (the exact click point) are stored in the files. If one is misplaced, override it
+// with `arrowHotspot: [x, y]` and/or `linkHotspot: [x, y]` in image pixels from the top-left.
 const CURSOR_DIR = './assets/cursors/';
 const CURSOR_PAIRS = {
   ios: { label: 'iPadOS', arrow: 'ios-arrow.cur', link: 'ios-link.cur' },
@@ -14,7 +15,24 @@ const CURSOR_PAIRS = {
   lol: { label: 'League of Legends Legacy', arrow: 'lol-arrow.cur', link: 'lol-link.cur' },
   loln: { label: 'League of Legends', arrow: 'loln-arrow.ani', link: 'loln-link.cur' },
   sc: { label: 'StarCraft', arrow: 'sc-arrow.ani', link: 'sc-link.ani' },
-  persona5: { label: 'Persona 5', arrow: 'persona5-arrow.ani', link: 'persona5-link.ani' }
+  persona5: { label: 'Persona 5', arrow: 'persona5-arrow.ani', link: 'persona5-link.ani' },
+  'animal-crossing': { label: 'Animal Crossing Leaf & Bag of Bells', arrow: 'animal-crossing-arrow.cur', link: 'animal-crossing-link.cur', arrowHotspot: [15, 0], linkHotspot: [19, 19] },
+  'cs2-m9-bayonet': { label: 'Counter-Strike 2 M9 Bayonet Gold', arrow: 'cs2-m9-bayonet-arrow.cur', link: 'cs2-m9-bayonet-link.cur', linkHotspot: [32, 0] },
+  'elden-ring-malenia': { label: 'Elden Ring Malenia Helm & Sword', arrow: 'elden-ring-malenia-arrow.cur', link: 'elden-ring-malenia-link.cur', linkHotspot: [14, 4] },
+  'ffvii-cloud': { label: 'Final Fantasy VII Rebirth Cloud Strife & Buster Sword', arrow: 'ffvii-cloud-arrow.cur', link: 'ffvii-cloud-link.cur' },
+  'fire-emblem-byleth': { label: 'Fire Emblem Byleth Female & Sword of the Creator', arrow: 'fire-emblem-byleth-arrow.cur', link: 'fire-emblem-byleth-link.cur', linkHotspot: [64, 0] },
+  'stickmin-calvin': { label: 'Henry Stickmin Charles Calvin', arrow: 'stickmin-calvin-arrow.ani', link: 'stickmin-calvin-link.cur', linkHotspot: [28, 1] },
+  kirby: { label: 'Kawaii Kirby & Star', arrow: 'kirby-arrow.cur', link: 'kirby-link.cur', arrowHotspot: [2, 33], linkHotspot: [0, 75] },
+  'pvz-zombie': { label: 'Plants vs. Zombies Basic Zombie', arrow: 'pvz-zombie-arrow.ani', link: 'pvz-zombie-link.cur' },
+  'pvz-crazy-dave': { label: 'Plants vs. Zombies Crazy Dave', arrow: 'pvz-crazy-dave-arrow.cur', link: 'pvz-crazy-dave-link.cur' },
+  pachirisu: { label: 'Pokemon Pachirisu', arrow: 'pachirisu-arrow.cur', link: 'pachirisu-link.cur' },
+  'zelda-master-sword': { label: 'The Legend of Zelda Master Sword & Link Green Arm', arrow: 'zelda-master-sword-arrow.cur', link: 'zelda-master-sword-link.cur', linkHotspot: [29, 0] },
+  'zelda-mipha': { label: 'The Legend of Zelda Mipha & Lightscale Trident', arrow: 'zelda-mipha-arrow.cur', link: 'zelda-mipha-link.cur' },
+  'zelda-sidon': { label: 'The Legend of Zelda Prince Sidon & Sword', arrow: 'zelda-sidon-arrow.cur', link: 'zelda-sidon-link.cur' },
+  goose: { label: 'Untitled Goose with Knife', arrow: 'goose-arrow.ani', link: 'goose-link.cur' },
+  'v-skippy': { label: 'V (Male) & Skippy Pistol', arrow: 'v-skippy-arrow.cur', link: 'v-skippy-link.cur' },
+  'johnny-silverhand': { label: 'Johnny Silverhand & Malorian Arms 3516 Handgun', arrow: 'johnny-silverhand-arrow.cur', link: 'johnny-silverhand-link.cur', linkHotspot: [35, 0] },
+  'xenoblade-monado': { label: 'Xenoblade Monado', arrow: 'xenoblade-monado-arrow.ani', link: 'xenoblade-monado-link.cur' }
 };
 const DEFAULT_CURSOR_PAIR = 'aoe2';  // fallback for an unknown key
 // Persisting the choice is disabled: a random pair is picked on every page load instead.
@@ -102,6 +120,11 @@ function updateCursorAnimation() {
   root.style.animation = active ? cursorAnimationValue : '';
 }
 
+// Builds one `cursor` value; an explicit hotspot overrides the one stored in the file
+function cursorValue(url, hotspot, fallback) {
+  return 'url("' + url + '")' + (hotspot ? ' ' + hotspot[0] + ' ' + hotspot[1] : '') + ', ' + fallback;
+}
+
 function renderCursorAnimations() {
   let $keyframes = document.getElementById('custom-cursor-keyframes');
   if (!$keyframes) {
@@ -118,14 +141,14 @@ function renderCursorAnimations() {
   }
   const css = [], animations = [];
   names.forEach(name => {
-    const { urls, durations, fallback } = cursorAnimations[name];
+    const { urls, durations, hotspot, fallback } = cursorAnimations[name];
     const total = durations.reduce((a, b) => a + b, 0);
     let elapsed = 0;
     const steps = urls.map((url, i) => {
       const from = (elapsed / total * 100).toFixed(2);
       elapsed += durations[i];
       const to = i === urls.length - 1 ? '100' : (elapsed / total * 100 - 0.01).toFixed(2);
-      return from + '%,' + to + '%{' + name + ':url("' + url + '"), ' + fallback + ';}';
+      return from + '%,' + to + '%{' + name + ':' + cursorValue(url, hotspot, fallback) + ';}';
     });
     css.push('@keyframes ' + name.slice(2) + '{' + steps.join('') + '}');
     animations.push(name.slice(2) + ' ' + total.toFixed(3) + 's linear infinite');
@@ -135,12 +158,12 @@ function renderCursorAnimations() {
   updateCursorAnimation();
 }
 
-function applyCursorFile(name, file, fallback, request) {
+function applyCursorFile(name, file, fallback, request, hotspot) {
   const rootStyle = document.documentElement.style;
   const apply = (urls, durations) => {
     if (request !== cursorPairRequest) return;  // another pair was picked meanwhile
-    rootStyle.setProperty(name, 'url("' + urls[0] + '"), ' + fallback);
-    if (urls.length > 1) cursorAnimations[name] = { urls, durations, fallback };
+    rootStyle.setProperty(name, cursorValue(urls[0], hotspot, fallback));
+    if (urls.length > 1) cursorAnimations[name] = { urls, durations, hotspot, fallback };
     renderCursorAnimations();
   };
   if (!/\.ani$/i.test(file)) {
@@ -164,8 +187,8 @@ function setCursorPair(key) {
   const request = ++cursorPairRequest;
   cursorAnimations = {};
   renderCursorAnimations();
-  applyCursorFile('--custom-arrow-cursor', pair.arrow, 'auto', request);
-  applyCursorFile('--custom-link-cursor', pair.link, 'pointer', request);
+  applyCursorFile('--custom-arrow-cursor', pair.arrow, 'auto', request, pair.arrowHotspot);
+  applyCursorFile('--custom-link-cursor', pair.link, 'pointer', request, pair.linkHotspot);
   // try { localStorage.setItem(CURSOR_PAIR_STORAGE_KEY, key); } catch (e) {}
 }
 
