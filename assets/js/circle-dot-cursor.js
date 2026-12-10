@@ -19,6 +19,7 @@ const CURSOR_PAIRS = {
   persona5: { label: 'Persona 5', arrow: 'persona5-arrow.ani', link: 'persona5-link.ani' },
   'animal-crossing': { label: 'Animal Crossing Leaf & Bag of Bells', arrow: 'animal-crossing-arrow.cur', link: 'animal-crossing-link.cur', arrowHotspot: [5.625, 0], linkHotspot: [7.125, 7.125], scale: 128 / 48 },
   'cs2-m9-bayonet': { label: 'Counter-Strike 2 M9 Bayonet Gold', arrow: 'cs2-m9-bayonet-arrow.cur', link: 'cs2-m9-bayonet-link.cur', linkHotspot: [32, 0] },
+  cyberpunk2077: { label: 'Cyberpunk 2077', arrow: 'cyberpunk2077-arrow.cur', link: 'cyberpunk2077-link.cur' },
   'elden-ring-malenia': { label: 'Elden Ring Malenia Helm & Sword', arrow: 'elden-ring-malenia-arrow.cur', link: 'elden-ring-malenia-link.cur', linkHotspot: [14, 4] },
   'ffvii-cloud': { label: 'Final Fantasy VII Rebirth Cloud Strife & Buster Sword', arrow: 'ffvii-cloud-arrow.cur', link: 'ffvii-cloud-link.cur' },
   'fire-emblem-byleth': { label: 'Fire Emblem Byleth Female & Sword of the Creator', arrow: 'fire-emblem-byleth-arrow.cur', link: 'fire-emblem-byleth-link.cur', linkHotspot: [64, 0] },
