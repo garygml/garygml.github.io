@@ -36,7 +36,7 @@
 
 </head>
 
-<body style="overflow: auto;">
+<body style="overflow: hidden;">
     <!-- <div id="ink-cursor" class="ink-cursor ios-hidden"></div> -->
     <div id="circle-dot-cursor" class="circle-dot-cursor ios-hidden">
         <div class="circle-dot-cursor__ball circle-dot-cursor__ball--big ">
@@ -46,11 +46,18 @@
         </div>
     </div>
     <div id="spinner-wrapper">
-        <svg class="spinner" viewBox="0 0 50 50">
-            <circle class="path" cx="25" cy="25" r="20" fill="none" stroke-width="5"></circle>
-          </svg>
-          <span lang="en" style="display: inline;position: absolute;left: 50%;top: 55%;color: white;transform: translate(-50%,-50%);">loading</span>
-          <span lang="zh-CN" style="display: inline;position: absolute;left: 50%;top: 55%;color: white;transform: translate(-50%,-50%);">页面加载中</span>
+        <div class="load-process">
+            <div class="load-process__heading">
+                <span id="load-process-title">
+                    <span lang="en">Loading...</span>
+                    <span lang="zh-CN">页面加载中...</span>
+                </span>
+                <span id="load-process-label">0%</span>
+            </div>
+            <div id="load-process" class="load-process__track" role="progressbar" aria-labelledby="load-process-title load-process-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div id="load-process-bar" class="load-process__bar"></div>
+            </div>
+        </div>
     </div>
     
     <input type="checkbox" id="navcheck" role="button" title="menu">

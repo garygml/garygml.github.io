@@ -6,43 +6,30 @@
     z-index: 9999;
 }
 
-.spinner {
-    animation: rotate 2s linear infinite;
-    z-index: 2;
+.load-process {
     position: absolute;
+    left: clamp(1rem, 5vw, 4rem);
+    right: clamp(1rem, 5vw, 4rem);
     top: 50%;
-    left: 50%;
-    margin: -2.5svh 0 0 -2.5vw;
-    width: 5vw;
-    height: 5svh;
-
-    & .path {
-        stroke: hsl(0, 0%, 100%);
-        stroke-linecap: round;
-        animation: dash 1.5s ease-in-out infinite;
-    }
-
+    transform: translateY(-50%);
+    color: #fff;
+    font-size: clamp(0.75rem, 1vw, 0.875rem);
 }
 
-@keyframes rotate {
-    100% {
-        transform: rotate(360deg);
-    }
+.load-process__heading {
+    display: flex;
+    justify-content: space-between;
 }
 
-@keyframes dash {
-    0% {
-        stroke-dasharray: 1, 150;
-        stroke-dashoffset: 0;
-    }
+.load-process__track {
+    height: 5px;
+    margin-top: 0.5em;
+    border: 1px solid rgba(255, 255, 255, 0.7);
+}
 
-    50% {
-        stroke-dasharray: 90, 150;
-        stroke-dashoffset: -35;
-    }
-
-    100% {
-        stroke-dasharray: 90, 150;
-        stroke-dashoffset: -124;
-    }
+.load-process__bar {
+    width: 0;
+    height: 100%;
+    background: #fff;
+    transition: width 180ms ease-out;
 }

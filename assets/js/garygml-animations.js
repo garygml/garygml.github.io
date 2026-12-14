@@ -1,8 +1,56 @@
-// Hide spinner when DOM is ready
-$(window).on('load', function() {
-    // All images, CSS, etc. are loaded
-    $('#spinner-wrapper').hide();
-    $('body').css('overflow','auto');
+// Track eager images, then use window load as the final completion signal.
+$(function() {
+    var $spinner = $('#spinner-wrapper');
+    var progress = 0;
+    var $eagerImages = $('img').filter(function() {
+        return this.getAttribute('loading') !== 'lazy' &&
+            (this.getAttribute('src') || this.getAttribute('srcset'));
+    });
+    var completedImages = 0;
+
+    function setProgress(value) {
+        progress = Math.max(progress, Math.min(100, value));
+        var displayedValue = Math.round(progress);
+        $('#load-process-bar').css('width', displayedValue + '%');
+        $('#load-process').attr('aria-valuenow', displayedValue);
+        $('#load-process-label').text(displayedValue + '%');
+    }
+
+    function trackImage(image) {
+        var counted = false;
+
+        function imageFinished() {
+            if (counted) {
+                return;
+            }
+
+            counted = true;
+            completedImages += 1;
+            setProgress(5 + (completedImages / $eagerImages.length) * 80);
+        }
+
+        if (image.complete) {
+            imageFinished();
+        } else {
+            image.addEventListener('load', imageFinished);
+            image.addEventListener('error', imageFinished);
+        }
+    }
+
+    setProgress(5);
+    $eagerImages.each(function() {
+        trackImage(this);
+    });
+
+    $(window).on('load', function() {
+        setProgress(100);
+
+        setTimeout(function() {
+            $spinner.fadeOut(300, function() {
+                $('body').css('overflow', 'auto');
+            });
+        }, 250);
+    });
 });
 
 $(document).ready(function(){ 
