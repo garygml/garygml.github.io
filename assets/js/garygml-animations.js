@@ -1,4 +1,6 @@
 // Track eager images, then use window load as the final completion signal.
+var scrambleTextSelector = '.coding';
+
 $(function() {
     var $spinner = $('#spinner-wrapper');
     var progress = 0;
@@ -48,6 +50,7 @@ $(function() {
         setTimeout(function() {
             $spinner.fadeOut(300, function() {
                 $('body').css('overflow', 'auto');
+                $(window).trigger('scroll');
             });
         }, 250);
     });
@@ -211,6 +214,12 @@ $(document).ready(function(){
     setTimeout(scrollGifFade, 2000);
     // setTimeout(navFade, 2500);
     // setTimeout(navHide, 3000);
+
+    $('#navcheck').on('change', function() {
+        if (this.checked) {
+            scrambleTextElements($('#menu').find(scrambleTextSelector).filter(':visible'));
+        }
+    });
 
     // Menu Behaviors
     // $('.slide, .slide1, .slide2, .slide3, .content').click(function(){
@@ -390,11 +399,12 @@ $(window).scroll(function () {
         }
     }); 
     
-     $('.content').not('.shown').each( function(){
+     $('.content').not('.shown, #page-heading').each( function(){
         var top_of_object = $(this).offset().top;
         
         /* If the object is completely visible in the window, fade it it */
         if( bottom_of_window > top_of_object + $(window).height() / 3 ){    
+            scrambleContentText(this);
             $(this).animate({'opacity':'1'}, 200);
             $(this).addClass('shown');
         }
@@ -452,7 +462,80 @@ function headingFade() {
     $('#page-heading').animate({'opacity':'1'},1000);
 }
 
+function scrambleContentText(contentElement) {
+    scrambleTextElements($(contentElement).find(scrambleTextSelector).filter(':visible'));
+}
+
+function scrambleTextElements($elements) {
+    $elements.each(function() {
+        scrambleTextElement(this);
+    });
+}
+
+function scrambleTextElement(element) {
+    if ($(element).data('scrambleStarted')) {
+        return;
+    }
+
+    var walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+    var parts = [];
+    var totalCharacters = 0;
+
+    while (walker.nextNode()) {
+        var node = walker.currentNode;
+        var languageElement = node.parentElement.closest('[lang]');
+        var textOwner = node.parentElement.closest(scrambleTextSelector);
+        if ((languageElement && !$(languageElement).is(':visible')) ||
+            (textOwner && textOwner !== element)) {
+            continue;
+        }
+
+        var characters = Array.from(node.nodeValue);
+        if (characters.length) {
+            parts.push({ node: node, characters: characters });
+            totalCharacters += characters.length;
+        }
+    }
+
+    if (!totalCharacters) {
+        return;
+    }
+
+    $(element).data('scrambleStarted', true);
+    var startTime = performance.now();
+    var duration = 2000;
+    // var scrambleCharacters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 !@#$%^&*()_+-=[]{}|;:,.<>?'.split('');
+
+    function renderFrame(timestamp) {
+        var progress = Math.min((timestamp - startTime) / duration, 1);
+        var revealedCharacters = Math.floor(progress * totalCharacters);
+        var characterPosition = 0;
+
+        parts.forEach(function(part) {
+            part.node.nodeValue = part.characters.map(function(character) {
+                var position = characterPosition++;
+                if (/\s/.test(character) || position < revealedCharacters) {
+                    return character;
+                }
+                return Math.random() < 0.5 ? '0' : '1';
+                // return scrambleCharacters[Math.floor(Math.random() * scrambleCharacters.length)];
+            }).join('');
+        });
+
+        if (progress < 1) {
+            requestAnimationFrame(renderFrame);
+        } else {
+            parts.forEach(function(part) {
+                part.node.nodeValue = part.characters.join('');
+            });
+        }
+    }
+
+    renderFrame(startTime);
+}
+
 function scrollGifFade() {
+    scrambleTextElements($('#scroll-down').find(scrambleTextSelector).filter(':visible'));
     $('#scroll-down').animate({'opacity':'1'},1000);
 }
 
