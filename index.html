@@ -99,9 +99,8 @@
     
     <app-root>
         <app-home id="div-home">
-
             <div class="slide slide-100" data-bleed="10" data-natural-height="2160" data-static-image-src="./assets/img/IMG_7540.jpg"
-                data-natural-width="3840" data-parallax="scroll" data-position-x="78%" data-speed="0.2" data-ios-fix="false" 
+                data-natural-width="3840" data-parallax="scroll" data-position-x="68%" data-speed="0.2" data-ios-fix="false" 
                 data-android-fix="false" data-ios-speed="0.4" data-android-speed="0.4">
                 <div id="ios-notice" class="alert alert-info alert-dismissible show fade d-none" role="alert">
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
@@ -118,10 +117,22 @@
                     <img src="./assets/img/IMG_7540.jpg" style="width:100%;">
                 </video> -->
                 <video class="parallax-slider" width="320" autoplay loop muted playsinline>
-                    <source src="./assets/videos/cover-4k.mp4" type="video/mp4">
                     Your browser does not support the video tag.
                     <img src="./assets/img/IMG_7540.jpg" style="width:100%;">
                 </video>
+                <script>
+                    // Pick a cover video (50/50) and its parallax x-position; runs before parallax init on DOM ready
+                    (function () {
+                        var covers = [
+                            { src: './assets/videos/cover2.mp4', x: '68%' },
+                            { src: './assets/videos/cover-4k.mp4', x: '78%' }
+                        ];
+                        var cover = covers[Math.floor(Math.random() * covers.length)];
+                        var video = document.currentScript.previousElementSibling;
+                        video.src = cover.src;
+                        video.closest('.slide').setAttribute('data-position-x', cover.x);
+                    })();
+                </script>
                 <div class="content" id="page-heading">
                     
                     <h1 class="title" lang="en">Hi, I'm <b>Mingliang Ge</b>.</h1>
