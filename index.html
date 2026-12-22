@@ -121,16 +121,20 @@
                     <img src="./assets/img/IMG_7540.jpg" style="width:100%;">
                 </video>
                 <script>
-                    // Pick a cover video (50/50) and its parallax x-position; runs before parallax init on DOM ready
+                    // Pick a cover video (random) with its parallax x-position and natural size; runs before parallax init on DOM ready
                     (function () {
                         var covers = [
-                            { src: './assets/videos/cover2.mp4', x: '68%' },
-                            { src: './assets/videos/cover-4k.mp4', x: '78%' }
+                            { src: './assets/videos/cover2.mp4', x: '68%', width: 1920, height: 1080 },
+                            { src: './assets/videos/cover-4k.mp4', x: '78%', width: 3840, height: 2160 },
+                            { src: './assets/videos/cover-1440p.mp4', x: '50%', width: 1920, height: 1440 }
                         ];
                         var cover = covers[Math.floor(Math.random() * covers.length)];
                         var video = document.currentScript.previousElementSibling;
+                        var slide = video.closest('.slide');
                         video.src = cover.src;
-                        video.closest('.slide').setAttribute('data-position-x', cover.x);
+                        slide.setAttribute('data-position-x', cover.x);
+                        slide.setAttribute('data-natural-width', cover.width);
+                        slide.setAttribute('data-natural-height', cover.height);
                     })();
                 </script>
                 <div class="content" id="page-heading">
