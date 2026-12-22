@@ -85,8 +85,9 @@
         <a href="#div-contact-me" lang="zh-CN">联系我</a>
         <a href="/?lang=zh-CN" lang="en">查看中文</a>
         <a href="/?lang=en" lang="zh-CN">View In English</a>
+    </nav>
 
-        <div class="settings-checkbox-wrapper">
+    <div class="settings-checkbox-wrapper">
             <label class="checkbox animated-cursor-checkbox d-none">
                 <input id="animated-cursor-checkbox" type="checkbox" checked>
                 <span class="checkbox__icon"></span>
@@ -94,12 +95,16 @@
                 <span class="checkbox__label" lang="zh-CN">光标特效</span>
             </label>
             <select id="cursor-pair-select" class="cursor-pair-select d-none" aria-label="Cursor style"></select>
+            <label class="settings-label ios-hidden">
+                <span class="checkbox__label" lang="en">Cover Video</span>
+                <span class="checkbox__label" lang="zh-CN">封面视频</span>
+            </label>
+            <select id="cover-video-select" class="cursor-pair-select ios-hidden" aria-label="Cover video"></select>
         </div>
-    </nav>
     
     <app-root>
         <app-home id="div-home">
-            <div class="slide slide-100" data-bleed="10" data-natural-height="2160" data-static-image-src="./assets/img/IMG_7540.jpg"
+            <div id="cover-slide" class="slide slide-100" data-bleed="10" data-natural-height="2160" data-static-image-src="./assets/img/IMG_7540.jpg"
                 data-natural-width="3840" data-parallax="scroll" data-position-x="68%" data-speed="0.2" data-ios-fix="false" 
                 data-android-fix="false" data-ios-speed="0.4" data-android-speed="0.4">
                 <div id="ios-notice" class="alert alert-info alert-dismissible show fade d-none" role="alert">
@@ -116,27 +121,11 @@
                     Your browser does not support the video tag.
                     <img src="./assets/img/IMG_7540.jpg" style="width:100%;">
                 </video> -->
-                <video class="parallax-slider" width="320" autoplay loop muted playsinline>
+                <video id="cover-video" class="parallax-slider" width="320" autoplay loop muted playsinline>
                     Your browser does not support the video tag.
                     <img src="./assets/img/IMG_7540.jpg" style="width:100%;">
                 </video>
-                <script>
-                    // Pick a cover video (random) with its parallax x-position and natural size; runs before parallax init on DOM ready
-                    (function () {
-                        var covers = [
-                            { src: './assets/videos/cover2.mp4', x: '68%', width: 1920, height: 1080 },
-                            { src: './assets/videos/cover-4k.mp4', x: '78%', width: 3840, height: 2160 },
-                            { src: './assets/videos/cover-1440p.mp4', x: '50%', width: 1920, height: 1440 }
-                        ];
-                        var cover = covers[Math.floor(Math.random() * covers.length)];
-                        var video = document.currentScript.previousElementSibling;
-                        var slide = video.closest('.slide');
-                        video.src = cover.src;
-                        slide.setAttribute('data-position-x', cover.x);
-                        slide.setAttribute('data-natural-width', cover.width);
-                        slide.setAttribute('data-natural-height', cover.height);
-                    })();
-                </script>
+                <script src="./assets/js/cover-video.js"></script>
                 <div class="content" id="page-heading">
                     
                     <h1 class="title" lang="en">Hi, I'm <b>Mingliang Ge</b>.</h1>

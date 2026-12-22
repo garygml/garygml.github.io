@@ -196,8 +196,24 @@ app-root {
 
 
 .settings-checkbox-wrapper {
+  /* outside <nav> so the nav's transform doesn't affect fixed positioning */
+  position: fixed;
+  top: 50vh;
+  right: 0;
+  z-index: 2;
   margin: 0;
   padding: 0.2em 2em;
+  text-align: right;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-50%);
+  transition: opacity 0.5s cubic-bezier(0.19, 1, 0.22, 1), visibility 0.5s;
+}
+[id=navcheck]:checked ~ .settings-checkbox-wrapper {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
 }
 
 .settings-checkbox-wrapper .checkbox {
@@ -252,9 +268,20 @@ app-root {
   color: #fff;
 }
 
+.settings-checkbox-wrapper .settings-label {
+  /* the global `label { position: absolute }` would pull it out of the menu flow */
+  position: relative;
+  display: block;
+  margin-top: 0.8em;
+}
+.settings-checkbox-wrapper .settings-label::before {
+  display: none;
+}
+
 .settings-checkbox-wrapper .cursor-pair-select {
   display: block;
-  margin-top: 0.4em;
+  margin: 0.4em 0 0 auto;
+  max-width: 100%;
   padding: 0.2em 0.5em;
   font-size: 0.9rem;
   color: #fff;
