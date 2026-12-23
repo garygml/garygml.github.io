@@ -96,6 +96,7 @@ $(document).ready(function(){
     if (navigator.userAgent.match(/(iPod|iPhone|iPad|Android)/)) {
         $('#ios-notice').removeClass('d-none');
         $('.ios-hidden').addClass('d-none');
+        $('html').addClass('is-mobile');
     }
 
     // Initialize Clippy

@@ -1,9 +1,9 @@
 // Home cover video: random pick on page load, plus a menu dropdown to switch it.
 (function () {
   var covers = [
-    { label: 'Cover 1', src: './assets/videos/cover2.mp4', x: '68%', width: 1920, height: 1080 },
-    { label: 'Cover 2', src: './assets/videos/cover-4k.mp4', x: '78%', width: 3840, height: 2160 },
-    { label: 'Cover 3', src: './assets/videos/cover-1440p.mp4', x: '50%', width: 1920, height: 1440 }
+    { label: 'Cover 1', src: './assets/videos/cover2.mp4', x: '68%', width: 1920, height: 1080, description:"Réserve naturelle du Marais-Léon-Provancher, Quebec on Dec 21, 2026" },
+    { label: 'Cover 2', src: './assets/videos/cover-4k.mp4', x: '78%', width: 3840, height: 2160, description:"Carden Alvar Provincial Park, Ontario on Sept 2, 2024" },
+    { label: 'Cover 3', src: './assets/videos/cover-1440p.mp4', x: '50%', width: 1920, height: 1440, description:"Various locations across Ontario; New Providence, Bahamas; Utah, USA between 2022 and 2024" }
   ];
   var current = 0;
 
@@ -22,6 +22,9 @@
     slide.setAttribute('data-position-x', cover.x);
     slide.setAttribute('data-natural-width', cover.width);
     slide.setAttribute('data-natural-height', cover.height);
+
+    var description = document.getElementById('cover-video-description');
+    if (description) description.textContent = cover.description;
 
     if (!swapping) return;
     // Parallax caches these at init and moved the video into its mirror, so update the instance
