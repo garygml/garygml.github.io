@@ -36,7 +36,6 @@ label .burger-container {
     border-radius: 1.375em;
 }
 label .burger-container:active {
-    /* box-shadow: rgba(255, 255, 255, 0.6) 0px 0px 10px 0px !important; */
     background: rgba(196, 196, 196, 0.3);
 }
 
@@ -113,49 +112,9 @@ nav a {
   transition: color 0.15s, transform 0.5s;
   transition-timing-function: cubic-bezier(0.19, 1, 0.22, 1);
 }
-/* nav a:nth-child(1) {
-  transition-delay: 0s, 100ms;
-}
-nav a:nth-child(2) {
-  transition-delay: 0s, 100ms;
-}
-nav a:nth-child(3) {
-  transition-delay: 0s, 125ms;
-}
-nav a:nth-child(4) {
-  transition-delay: 0s, 125ms;
-}
-nav a:nth-child(5) {
-  transition-delay: 0s, 150ms;
-}
-nav a:nth-child(6) {
-  transition-delay: 0s, 150ms;
-} 
-nav a:nth-child(7) {
-  transition-delay: 0s, 175ms;
-}
-nav a:nth-child(8) {
-  transition-delay: 0s, 175ms;
-}
-nav a:nth-child(9) {
-  transition-delay: 0s, 200ms;
-}
-nav a:nth-child(10) {
-  transition-delay: 0s, 200ms;
-}
-nav a:nth-child(11) {
-  transition-delay: 0s, 225ms;
-}
-nav a:nth-child(12) {
-  transition-delay: 0s, 225ms;
-}  */
 
 app-root {
   overflow: hidden;
-}
-app-root {
-  /* material acceleration */
-  /* will-change: filter; */
 }
 
 [id=navcheck]:checked + label::before {
@@ -274,7 +233,6 @@ html.is-mobile nav a {
 .settings-checkbox-wrapper .checkbox__icon {
   display: inline-block;
   color: #999;
-  vertical-align: middle;
   /* toggle sits at the right end of the title row */
   order: 1;
   margin: 0 0 0 auto;
@@ -295,12 +253,10 @@ html.is-mobile nav a {
   -moz-osx-font-smoothing: grayscale;
 }
 
-.settings-checkbox-wrapper .icon--check:before,
 .settings-checkbox-wrapper input[type="checkbox"]:checked ~ .checkbox__icon:before {
   content: "\e601";
 }
 
-.settings-checkbox-wrapper .icon--check-empty:before,
 .settings-checkbox-wrapper .checkbox__icon:before {
   content: "\e600";
 }
