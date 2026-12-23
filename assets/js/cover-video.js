@@ -1,4 +1,4 @@
-// Home cover video: random pick on page load, plus a menu dropdown to switch it.
+// Home cover video: loads Cover 1 by default, plus a menu dropdown to switch it.
 (function () {
   var covers = [
     { label: 'Cover 1', src: './assets/videos/cover2.mp4', x: '68%', width: 1920, height: 1080, description:"Réserve naturelle du Marais-Léon-Provancher, Quebec on Dec 21, 2026" },
@@ -43,7 +43,8 @@
   }
 
   // Must run while parsing, before parallax initializes on DOM ready
-  apply(Math.floor(Math.random() * covers.length), false);
+  // apply(Math.floor(Math.random() * covers.length), false);
+  apply(0, false);
 
   document.addEventListener('DOMContentLoaded', function () {
     var select = document.getElementById('cover-video-select');
